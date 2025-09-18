@@ -1,0 +1,83 @@
+url_dataset = 'https://www.kaggle.com/datasets/amalab182/property-salesmelbourne-city'
+
+# Import Library
+import psycopg2 as db
+import pandas as pd
+import numpy as np
+
+# Load raw datset
+df = pd.read_csv('p2m3_data_raw.csv')
+# remove kolom Unnamed: 0 because this column shouldn't be here
+df = df.drop(columns=['Unnamed: 0'])
+
+# Convert NaN to None to make it supports with SQL
+df = df.replace({np.nan: None})
+
+# Query for create table in postgres
+create_table = """
+CREATE TABLE table_m3 (
+    "Suburb" TEXT,
+    "Address" TEXT,
+    "Rooms" INT,
+    "Type" TEXT,
+    "Price" NUMERIC(20,2),        
+    "Method" TEXT,
+    "SellerG" TEXT,
+    "Date" TEXT,                  
+    "Distance" NUMERIC(12,4),     
+    "Postcode" INT,
+    "Bedroom2" INT,
+    "Bathroom" INT,
+    "Car" INT,
+    "Landsize" NUMERIC(20,2),     
+    "BuildingArea" NUMERIC(20,2), 
+    "YearBuilt" INT,
+    "CouncilArea" TEXT,
+    "Lattitude" NUMERIC(9,6),
+    "Longtitude" NUMERIC(9,6),
+    "Regionname" TEXT,
+    "Propertycount" BIGINT
+);
+
+"""
+
+# connecting to DB
+conn = db.connect(
+    dbname="airflow", # db name in postgres
+    user="airflow",
+    password="airflow",
+    host="localhost",
+    port="5434"
+)
+cur = conn.cursor()
+
+# Drop table_m3 if exists
+cur.execute("DROP TABLE IF EXISTS table_m3;")
+conn.commit()
+
+# Create table in postgres
+cur.execute(create_table)
+conn.commit()
+
+# Insert data to the table
+cols = [
+    "Suburb", "Address", "Rooms", "Type", "Price", "Method", "SellerG", "Date",
+    "Distance", "Postcode", "Bedroom2", "Bathroom", "Car", "Landsize", "BuildingArea", 
+    "YearBuilt", "CouncilArea", "Lattitude", "Longtitude", "Regionname", "Propertycount"
+]
+
+for i, row in df[cols].iterrows():
+    cur.execute("""
+        INSERT INTO table_m3 (
+            "Suburb", "Address", "Rooms", "Type", "Price", "Method", "SellerG", "Date",
+            "Distance", "Postcode", "Bedroom2", "Bathroom", "Car", "Landsize", "BuildingArea", 
+            "YearBuilt", "CouncilArea", "Lattitude", "Longtitude", "Regionname", "Propertycount"
+        ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+    """, tuple(row))
+
+# Commit
+conn.commit()
+
+# Close connection
+cur.close()
+conn.close()
