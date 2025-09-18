@@ -18,8 +18,8 @@ Property sales in Melbourne have experienced slow growth. Although largely stagn
 
 ## Project Output
 The outputs of this project are:
-> 1. A dashboard report showing characteristics of properties that sell frequently versus those that do not. These characteristics include house specifications, suburb, distance to the city, property agency, etc.
-> 2. Sales strategy recommendations for marketing and sales teams. In the future, for property developers, these insights can provide a general view of the ideal house specifications to build.
+1. A dashboard report showing characteristics of properties that sell frequently versus those that do not. These characteristics include house specifications, suburb, distance to the city, property agency, etc.
+2. Sales strategy recommendations for marketing and sales teams. In the future, for property developers, these insights can provide a general view of the ideal house specifications to build.
 
 ## Data
 ```
